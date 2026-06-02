@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Hoheneicher Rechentrainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fffcf0;
+  --card:#ffffff;
+  --ink:#1e1e18;
+  --soft:#706848;
+  --green:#2e7d32;
+  --green-l:#e8f5e9;
+  --red:#b42020;
+  --red-l:#fdeaea;
+  --a1:#ff6b6b; --a2:#4cc9f0; --a3:#f7c948;
+  --ok:#34c759; --bad:#ff3b30;
+  --star:#ffc800; --gold:#c49010;
+  --purple:#7c50e8;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{background:var(--cream);font-family:'Fredoka',sans-serif;color:var(--ink);}
+body{
+  min-height:100svh;background:var(--cream);
+  background-image:
+    radial-gradient(circle at 10% 15%,#e8f5e820 0 80px,transparent 80px),
+    radial-gradient(circle at 90% 80%,#fdeaea20 0 100px,transparent 100px);
+  display:flex;flex-direction:column;align-items:center;
+  padding:10px 13px 80px;
+}
+
+/* ══════ HEADER ══════ */
+.hdr{
+  width:100%;max-width:520px;
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:14px;
+  background:var(--card);border:3px solid var(--ink);border-radius:var(--r);
+  padding:10px 14px;box-shadow:5px 5px 0 var(--ink);
+}
+.wappen{flex-shrink:0;width:52px;height:auto;}
+.hdr-title{flex:1;}
+.hdr-title h1{
+  font-size:clamp(15px,4.5vw,22px);font-weight:700;
+  line-height:1.1;letter-spacing:-0.3px;
+}
+.hdr-title h1 em{color:var(--green);font-style:normal;}
+.hdr-title .sub{font-size:11px;color:var(--soft);font-weight:500;letter-spacing:.3px;}
+.gear-btn{
+  flex-shrink:0;width:42px;height:42px;border-radius:50%;
+  border:3px solid var(--ink);background:var(--green-l);
+  cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;
+  box-shadow:3px 3px 0 var(--ink);transition:.1s;
+}
+.gear-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink);}
+
+/* ══════ SCORE BAR ══════ */
+.score-bar{width:100%;max-width:520px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.score-box{
+  background:var(--card);border:3px solid var(--ink);border-radius:var(--r);
+  padding:10px 13px;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:3px;
+}
+.score-box .lbl{font-size:11px;color:var(--soft);font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.score-box .val{font-size:28px;font-weight:700;line-height:1;}
+.score-box.streak .val{color:var(--purple);}
+.score-box.hs .val{color:var(--gold);}
+.stars{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;min-height:20px;}
+.star{font-size:16px;display:inline-block;}
+.star.pop{animation:starPop .35s ease;}
+@keyframes starPop{0%{transform:scale(0) rotate(-20deg)}60%{transform:scale(1.4) rotate(5deg)}100%{transform:scale(1)}}
+
+/* ══════ QUESTION CARD ══════ */
+.q-wrap{width:100%;max-width:520px;margin-bottom:14px;}
+.q-card{
+  background:var(--card);border:4px solid var(--ink);border-radius:22px;
+  box-shadow:7px 7px 0 var(--ink);
+  padding:26px 20px 22px;text-align:center;position:relative;overflow:hidden;
+}
+.q-card.slide-in{animation:slideIn .28s cubic-bezier(.34,1.56,.64,1);}
+@keyframes slideIn{from{opacity:0;transform:translateX(55px) scale(.94)}to{opacity:1;transform:none}}
+.q-card.shake{animation:shake .4s;}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}45%{transform:translateX(10px)}65%{transform:translateX(-7px)}80%{transform:translateX(5px)}}
+.q-op-badge{
+  display:inline-block;padding:3px 13px;border-radius:40px;
+  border:2px solid var(--ink);font-size:13px;font-weight:600;
+  margin-bottom:12px;background:var(--green-l);color:var(--green);
+}
+.q-text{font-size:clamp(42px,12vw,72px);font-weight:700;letter-spacing:-2px;line-height:1.05;}
+.q-text .qmark{color:var(--purple);}
+.q-num{font-size:14px;color:var(--soft);margin-top:8px;font-weight:500;}
+.burst{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:52px;opacity:0;pointer-events:none;}
+.burst.show{animation:burst .6s forwards;}
+@keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}55%{opacity:1;transform:translate(-50%,-75%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
+
+/* ══════ ANSWER BUTTONS ══════ */
+.answers{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:12px;}
+.ans-btn{
+  border:4px solid var(--ink);border-radius:18px;
+  font-family:'Fredoka',sans-serif;font-weight:700;
+  font-size:clamp(24px,7.5vw,40px);
+  padding:18px 6px;cursor:pointer;
+  box-shadow:5px 5px 0 var(--ink);
+  position:relative;overflow:hidden;
+  transition:transform .08s,box-shadow .08s;
+  min-height:86px;display:flex;align-items:center;justify-content:center;
+}
+.ans-btn:active:not(.disabled){transform:translate(5px,5px);box-shadow:0 0 0 var(--ink);}
+.ans-btn:nth-child(1){background:var(--a1);color:#fff;}
+.ans-btn:nth-child(2){background:var(--a2);color:#fff;}
+.ans-btn:nth-child(3){background:var(--a3);color:var(--ink);}
+.ans-btn.disabled{cursor:default;}
+.ans-btn.correct{background:var(--ok)!important;color:#fff!important;animation:correctPop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes correctPop{0%{transform:scale(.95)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.ans-btn.wrong{background:var(--bad)!important;color:#fff!important;animation:btnShake .35s;}
+@keyframes btnShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ans-btn.dim{opacity:.33;filter:grayscale(60%);}
+
+/* ══════ FEEDBACK ══════ */
+.feedback{width:100%;max-width:520px;text-align:center;font-size:21px;font-weight:700;min-height:32px;}
+.feedback.ok{color:var(--green);}
+.feedback.ko{color:var(--bad);}
+.feedback.pop{animation:fbPop .3s;}
+@keyframes fbPop{0%{transform:scale(.8)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+
+/* ══════ BADGES ══════ */
+.badges-wrap{width:100%;max-width:520px;margin-top:18px;}
+.badges-hdr{
+  font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--soft);margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.badges-hdr::after{content:'';flex:1;height:2px;background:var(--ink);opacity:.12;}
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.badge{
+  background:var(--card);border:3px solid var(--ink);border-radius:16px;
+  padding:12px 8px 10px;text-align:center;
+  box-shadow:3px 3px 0 var(--ink);
+  transition:.2s;position:relative;
+}
+.badge.locked{opacity:.48;filter:grayscale(70%);}
+.badge.earned{border-color:var(--ink);}
+.badge.just-unlocked{animation:badgePop .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes badgePop{0%{transform:scale(0.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.badge .b-icon{
+  width:52px;height:52px;border-radius:50%;margin:0 auto 7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;border:2.5px solid var(--ink);
+}
+.badge.locked .b-icon{background:#e0ddd6!important;}
+.badge .b-name{font-size:12px;font-weight:700;line-height:1.25;color:var(--ink);}
+.badge .b-req{font-size:10px;color:var(--soft);font-weight:500;margin-top:3px;}
+.badge.earned .b-req{color:var(--green);font-weight:600;}
+.badge .lock-overlay{
+  position:absolute;top:6px;right:8px;font-size:12px;opacity:.7;
+}
+
+/* ══════ BADGE POPUP ══════ */
+.badge-popup{
+  position:fixed;bottom:-160px;left:50%;transform:translateX(-50%);
+  background:var(--card);border:4px solid var(--ink);border-radius:20px;
+  padding:16px 22px;box-shadow:6px 6px 0 var(--ink);
+  min-width:280px;max-width:360px;text-align:center;z-index:250;
+  transition:bottom .38s cubic-bezier(.34,1.3,.64,1);
+}
+.badge-popup.show{bottom:24px;}
+.badge-popup .p-icon{font-size:44px;display:block;margin-bottom:6px;}
+.badge-popup .p-title{font-size:11px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.5px;}
+.badge-popup .p-name{font-size:20px;font-weight:700;margin:3px 0;}
+.badge-popup .p-desc{font-size:14px;color:var(--soft);}
+
+/* ══════ HS BANNER ══════ */
+.hs-banner{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%) scale(0);
+  background:var(--a3);border:4px solid var(--ink);border-radius:18px;
+  padding:12px 26px;font-size:20px;font-weight:700;z-index:200;
+  box-shadow:5px 5px 0 var(--ink);white-space:nowrap;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.hs-banner.show{transform:translateX(-50%) scale(1);}
+
+/* ══════ SETTINGS ══════ */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.overlay.open{opacity:1;pointer-events:all;}
+.settings-panel{
+  width:100%;max-width:520px;background:var(--card);
+  border:4px solid var(--ink);border-radius:22px 22px 0 0;
+  padding:22px 18px 34px;box-shadow:0 -5px 0 var(--ink);
+  transform:translateY(100%);transition:transform .28s cubic-bezier(.34,1.2,.64,1);
+}
+.overlay.open .settings-panel{transform:translateY(0);}
+.settings-panel h2{font-size:20px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.close-btn{width:34px;height:34px;border:2.5px solid var(--ink);border-radius:50%;
+  background:var(--green-l);cursor:pointer;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.s-section{margin-bottom:16px;}
+.s-section label{display:block;font-size:13px;font-weight:600;color:var(--soft);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;}
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{
+  padding:7px 14px;border:3px solid var(--ink);border-radius:40px;
+  font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;
+  cursor:pointer;background:var(--cream);transition:.1s;box-shadow:2px 2px 0 var(--ink);
+}
+.chip:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink);}
+.chip.on{background:var(--green);color:#fff;}
+
+/* ══════ CONFETTI ══════ */
+.confetti-piece{
+  position:fixed;pointer-events:none;z-index:300;border-radius:2px;
+  animation:fall linear forwards;
+}
+@keyframes fall{0%{opacity:1;transform:translateY(-30px) rotate(0)}100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <!-- Wappen Hoheneich als SVG -->
+  <svg class="wappen" viewBox="0 0 60 78" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wappen Hoheneich">
+    <defs>
+      <clipPath id="sc">
+        <path d="M4,4 H56 V46 C56,66 30,76 30,76 C30,76 4,66 4,46 Z"/>
+      </clipPath>
+    </defs>
+    <!-- Top half: silver/white -->
+    <rect x="4" y="4" width="52" height="42" clip-path="url(#sc)" fill="#f7f7f2"/>
+    <!-- Bottom half: red -->
+    <path d="M4,46 H56 C56,66 30,76 30,76 C30,76 4,66 4,46 Z" fill="#b42020"/>
+    <!-- Oak leaf (Eichenblatt) centered top -->
+    <g transform="translate(30,23)">
+      <path d="M0,-13 C2,-10 6,-10 5.5,-6 C8,-6.5 10,-4 8,-1 C10.5,-0.5 9.5,3 7,3.5 C6,6.5 2.5,9 0,8 C-2.5,9 -6,6.5 -7,3.5 C-9.5,3 -10.5,-0.5 -8,-1 C-10,-4 -8,-6.5 -5.5,-6 C-6,-10 -2,-10 0,-13 Z" fill="#2e7d32"/>
+      <line x1="0" y1="-3" x2="0" y2="8" stroke="#1b5e20" stroke-width="0.9" stroke-linecap="round"/>
+      <line x1="0" y1="8" x2="0" y2="13" stroke="#2e7d32" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- Acorns -->
+      <ellipse cx="-5.5" cy="18" rx="2.8" ry="3.5" fill="#a1742a"/>
+      <rect x="-8" y="13.5" width="5" height="2.8" rx="1.2" fill="#5a3a10"/>
+      <line x1="-5.5" y1="13" x2="-5.5" y2="14" stroke="#5a3a10" stroke-width="1"/>
+      <ellipse cx="5.5" cy="18" rx="2.8" ry="3.5" fill="#a1742a"/>
+      <rect x="3" y="13.5" width="5" height="2.8" rx="1.2" fill="#5a3a10"/>
+      <line x1="5.5" y1="13" x2="5.5" y2="14" stroke="#5a3a10" stroke-width="1"/>
+    </g>
+    <!-- Wheel (Rad) centered bottom half -->
+    <g transform="translate(30,60)" fill="none" stroke="white">
+      <circle r="11" stroke-width="2.5"/>
+      <line x1="0" y1="-9" x2="0" y2="9" stroke-width="1.8"/>
+      <line x1="-9" y1="0" x2="9" y2="0" stroke-width="1.8"/>
+      <line x1="-6.4" y1="-6.4" x2="6.4" y2="6.4" stroke-width="1.8"/>
+      <line x1="6.4" y1="-6.4" x2="-6.4" y2="6.4" stroke-width="1.8"/>
+      <circle r="2.4" fill="white" stroke="none"/>
+    </g>
+    <!-- Shield border -->
+    <path d="M4,4 H56 V46 C56,66 30,76 30,76 C30,76 4,66 4,46 Z" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Dividing line -->
+    <line x1="4" y1="46" x2="56" y2="46" stroke="#1a1a1a" stroke-width="2"/>
+  </svg>
+
+  <div class="hdr-title">
+    <h1>Hoheneicher<br><em>Rechentrainer</em></h1>
+    <div class="sub">Marktgemeinde Hoheneich · Waldviertel</div>
+  </div>
+  <button class="gear-btn" id="gearBtn" title="Einstellungen">⚙️</button>
+</div>
+
+<!-- SCORE -->
+<div class="score-bar">
+  <div class="score-box streak">
+    <span class="lbl">⚡ Streak</span>
+    <span class="val" id="streakVal">0</span>
+    <div class="stars" id="starsRow"></div>
+  </div>
+  <div class="score-box hs">
+    <span class="lbl">🏆 Rekord</span>
+    <span class="val" id="hsVal">0</span>
+    <div style="font-size:11px;color:var(--soft);margin-top:3px;font-weight:500;">Richtig am Stück</div>
+  </div>
+</div>
+
+<!-- QUESTION -->
+<div class="q-wrap">
+  <div class="q-card" id="qCard">
+    <div class="q-op-badge" id="opBadge">Addition</div>
+    <div class="q-text" id="qText">_ + _ = <span class="qmark">?</span></div>
+    <div class="q-num" id="qNum">Frage 1</div>
+    <div class="burst" id="burst">✨</div>
+  </div>
+</div>
+
+<!-- ANSWERS -->
+<div class="answers" id="answers">
+  <button class="ans-btn" id="btn0">–</button>
+  <button class="ans-btn" id="btn1">–</button>
+  <button class="ans-btn" id="btn2">–</button>
+</div>
+
+<div class="feedback" id="feedback"></div>
+
+<!-- BADGES -->
+<div class="badges-wrap">
+  <div class="badges-hdr">🏅 Hoheneich-Abzeichen</div>
+  <div class="badge-grid" id="badgeGrid"></div>
+</div>
+
+<!-- SETTINGS OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="settings-panel">
+    <h2>Einstellungen <button class="close-btn" id="closeBtn">✕</button></h2>
+    <div class="s-section">
+      <label>Zahlenraum</label>
+      <div class="chip-row" id="zahlenraum">
+        <div class="chip on" data-z="10">bis 10</div>
+        <div class="chip" data-z="20">bis 20</div>
+        <div class="chip" data-z="50">bis 50</div>
+        <div class="chip" data-z="100">bis 100</div>
+        <div class="chip" data-z="1000">bis 1000</div>
+      </div>
+    </div>
+    <div class="s-section">
+      <label>Rechenarten</label>
+      <div class="chip-row" id="ops">
+        <div class="chip on" data-op="+">➕ Plus</div>
+        <div class="chip on" data-op="-">➖ Minus</div>
+        <div class="chip" data-op="×">✖️ Mal</div>
+        <div class="chip" data-op="÷">➗ Geteilt</div>
+      </div>
+    </div>
+    <div class="s-section">
+      <label>Schwierigkeit (wie nah sind die falschen Antworten?)</label>
+      <div class="chip-row" id="difficulty">
+        <div class="chip on" data-d="leicht">😊 Leicht</div>
+        <div class="chip" data-d="mittel">😐 Mittel</div>
+        <div class="chip" data-d="schwer">😤 Schwer</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BADGE POPUP -->
+<div class="badge-popup" id="badgePopup">
+  <span class="p-icon" id="popIcon">🦆</span>
+  <div class="p-title">Neues Abzeichen!</div>
+  <div class="p-name" id="popName">Ente Mitterteich</div>
+  <div class="p-desc" id="popDesc">Super Leistung!</div>
+</div>
+
+<!-- HS BANNER -->
+<div class="hs-banner" id="hsBanner">🏆 Neuer Rekord!</div>
+
+<script>
+/* ══════════════════════════════════════
+   BADGE DEFINITIONS
+══════════════════════════════════════ */
+const BADGES = [
+  {id:'ente',     name:'Ente Mitterteich',  emoji:'🦆', desc:'Du schwimmst wie die Ente am Mitterteich!',   required:3,  color:'#4fb8d8'},
+  {id:'biber',    name:'Biber Braunau',     emoji:'🦫', desc:'So fleißig wie der Biber am Braunaubach!',   required:6,  color:'#b87740'},
+  {id:'kohlsch',  name:'Kohlschusterberg',  emoji:'🏔️', desc:'Den Kohlschusterberg bezwungen!',            required:10, color:'#6aac6a'},
+  {id:'tennis',   name:'Tennishalle',       emoji:'🎾', desc:'Match gewonnen – 15 richtig in a row!',      required:15, color:'#d4b830'},
+  {id:'kirche',   name:'Kirche',            emoji:'⛪', desc:'So verlässlich wie die Hoheneicher Glocke!', required:20, color:'#c8a878'},
+  {id:'markt',    name:'Marktplatz',        emoji:'🏛️', desc:'Marktplatzheld von Hoheneich!',              required:28, color:'#e07840'},
+  {id:'andel',    name:'Anderlfabrik',      emoji:'🏭', desc:'So stark wie Stahl aus der Anderlfabrik!',   required:37, color:'#8888a8'},
+  {id:'heweg',    name:'Heweg',             emoji:'🌲', desc:'Den langen Heweg erfolgreich gemeistert!',   required:50, color:'#3a8a50'},
+  {id:'maibaum',  name:'Maibaum',           emoji:'🎊', desc:'Die Legende von Hoheneich! 🎉',              required:65, color:'#d84068'},
+];
+
+/* ══════════════════════════════════════
+   STATE & SETTINGS
+══════════════════════════════════════ */
+const S = { zahlenraum:10, ops:['+','-'], difficulty:'leicht' };
+
+let streak = 0;
+let highscore = parseInt(localStorage.getItem('he_hs') || '0');
+let totalQ = 0;
+let current = null;
+let answers = [];
+let answered = false;
+// Earned badges: {badgeId: true} stored in localStorage
+let earned = JSON.parse(localStorage.getItem('he_badges') || '{}');
+
+/* ══════════════════════════════════════
+   MATH HELPERS
+══════════════════════════════════════ */
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+function genProblem() {
+  const Z = S.zahlenraum;
+  const ops = S.ops.length ? S.ops : ['+'];
+  const op = ops[Math.floor(Math.random() * ops.length)];
+  let a, b, result, tries = 0;
+  do {
+    tries++;
+    if (op === '+') {
+      a = rnd(0, Z); b = rnd(0, Z - a); result = a + b;
+    } else if (op === '-') {
+      a = rnd(1, Z); b = rnd(0, a); result = a - b;
+    } else if (op === '×') {
+      const mF = Math.max(2, Math.min(12, Math.floor(Math.sqrt(Z))));
+      a = rnd(2, mF); b = rnd(1, Math.max(1, Math.floor(Z / a))); result = a * b;
+    } else {
+      result = rnd(1, Math.max(1, Math.floor(Z / 2)));
+      b = rnd(2, Math.min(12, Math.max(2, Math.floor(Z / result))));
+      a = result * b;
+    }
+  } while ((result > Z || result < 0) && tries < 100);
+  return { a, b, op, result };
+}
+
+function genDistractors(result) {
+  const d = S.difficulty;
+  const base = Math.max(1, result);
+  let lo, hi;
+  if (d === 'leicht')      { lo = Math.max(3, Math.floor(base*.35)); hi = Math.max(6,  Math.floor(base*.60)); }
+  else if (d === 'mittel') { lo = Math.max(2, Math.floor(base*.15)); hi = Math.max(4,  Math.floor(base*.30)); }
+  else                     { lo = 1;                                 hi = Math.max(2,  Math.floor(base*.12)); }
+
+  const set = new Set([result]);
+  let tries = 0;
+  while (set.size < 3 && tries < 300) {
+    tries++;
+    const mag = rnd(lo, hi);
+    const d2 = result + (Math.random() < .5 ? mag : -mag);
+    if (d2 >= 0 && !set.has(d2)) set.add(d2);
+  }
+  let extra = 1;
+  while (set.size < 3) {
+    if (!set.has(result + extra)) set.add(result + extra);
+    else if (result - extra >= 0 && !set.has(result - extra)) set.add(result - extra);
+    extra++;
+  }
+  return shuffle([...set]);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const OP_NAMES = { '+': 'Addition', '-': 'Subtraktion', '×': 'Multiplikation', '÷': 'Division' };
+
+/* ══════════════════════════════════════
+   BADGES
+══════════════════════════════════════ */
+function renderBadges() {
+  const grid = document.getElementById('badgeGrid');
+  grid.innerHTML = '';
+  BADGES.forEach(b => {
+    const isEarned = !!earned[b.id];
+    const div = document.createElement('div');
+    div.className = 'badge' + (isEarned ? ' earned' : ' locked');
+    div.id = 'badge-' + b.id;
+    div.innerHTML = `
+      <div class="b-icon" style="background:${isEarned ? b.color : '#e0ddd6'}">
+        ${isEarned ? b.emoji : '🔒'}
+      </div>
+      <div class="b-name">${b.name}</div>
+      <div class="b-req">${isEarned ? '✅ Erreicht!' : b.required + '× in Folge'}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+function checkBadges() {
+  let newlyEarned = [];
+  BADGES.forEach(b => {
+    if (!earned[b.id] && streak >= b.required) {
+      earned[b.id] = true;
+      newlyEarned.push(b);
+    }
+  });
+  if (newlyEarned.length) {
+    localStorage.setItem('he_badges', JSON.stringify(earned));
+    renderBadges();
+    // Animate the badge element
+    newlyEarned.forEach(b => {
+      const el = document.getElementById('badge-' + b.id);
+      if (el) { el.classList.remove('just-unlocked'); void el.offsetWidth; el.classList.add('just-unlocked'); }
+    });
+    // Show popup for last unlocked
+    showBadgePopup(newlyEarned[newlyEarned.length - 1]);
+    launchConfetti();
+  }
+}
+
+let popupTimer = null;
+function showBadgePopup(b) {
+  if (popupTimer) clearTimeout(popupTimer);
+  document.getElementById('popIcon').textContent = b.emoji;
+  document.getElementById('popName').textContent = b.name;
+  document.getElementById('popDesc').textContent = b.desc;
+  document.getElementById('badgePopup').classList.add('show');
+  popupTimer = setTimeout(() => document.getElementById('badgePopup').classList.remove('show'), 3200);
+}
+
+/* ══════════════════════════════════════
+   RENDER / GAME LOOP
+══════════════════════════════════════ */
+function nextQuestion() {
+  answered = false;
+  current = genProblem();
+  answers = genDistractors(current.result);
+  totalQ++;
+
+  const qCard = document.getElementById('qCard');
+  qCard.classList.remove('slide-in', 'shake');
+  void qCard.offsetWidth;
+  qCard.classList.add('slide-in');
+
+  document.getElementById('opBadge').textContent = OP_NAMES[current.op] || current.op;
+  document.getElementById('qText').innerHTML =
+    `${current.a} ${current.op} ${current.b} = <span class="qmark">?</span>`;
+  document.getElementById('qNum').textContent = `Frage ${totalQ}`;
+
+  document.querySelectorAll('.ans-btn').forEach((btn, i) => {
+    btn.textContent = answers[i];
+    btn.className = 'ans-btn';
+    btn.style.cssText = '';
+  });
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+}
+
+function handleAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const chosen = answers[idx];
+  const correct = current.result;
+  const correctIdx = answers.indexOf(correct);
+  const btns = document.querySelectorAll('.ans-btn');
+  const fb = document.getElementById('feedback');
+
+  btns.forEach(b => b.classList.add('disabled'));
+
+  if (chosen === correct) {
+    streak++;
+    updateStreak();
+    checkBadges();
+    checkHighscore();
+    btns[idx].classList.add('correct');
+    showBurst('✨');
+    fb.textContent = pickPhrase(true, streak);
+    fb.className = 'feedback ok pop';
+    setTimeout(nextQuestion, 1100);
+  } else {
+    streak = 0;
+    updateStreak();
+    btns[idx].classList.add('wrong');
+    btns[correctIdx].classList.add('correct');
+    btns.forEach((b, i) => { if (i !== idx && i !== correctIdx) b.classList.add('dim'); });
+    document.getElementById('qCard').classList.add('shake');
+    fb.textContent = pickPhrase(false, 0) + ' Richtig: ' + correct;
+    fb.className = 'feedback ko pop';
+    setTimeout(nextQuestion, 1700);
+  }
+}
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+const OK_P = [
+  ['Super! 🎉','Klasse! 🌟','Richtig! ✅','Toll! 🙌','Ja! 👍','Perfekt! 💯','Genau! ⭐'],
+  ['Weiter so! 🔥','Unaufhaltbar! 🚀','Hammer! 🎯','Wow! 🤩','Knaller! 💥'],
+  ['Legende! 🏆','Bist du ein Mathe-Profi?! 🧠','Wahnsinn! 🌈','Nicht zu stoppen! 🔥🔥🔥'],
+];
+const BAD_P = ['Fast! 😅','Nächstes Mal! 🤞','Nicht aufgeben! 💪','Passiert! 😊','Übung macht den Meister! 📚'];
+
+function pickPhrase(ok, s) {
+  if (!ok) return BAD_P[Math.floor(Math.random() * BAD_P.length)] + ' ';
+  const tier = s >= 8 ? 2 : s >= 4 ? 1 : 0;
+  const arr = OK_P[tier];
+  return arr[Math.floor(Math.random() * arr.length)] + ' ';
+}
+
+function updateStreak() {
+  document.getElementById('streakVal').textContent = streak;
+  const row = document.getElementById('starsRow');
+  row.innerHTML = '';
+  const shown = Math.min(streak, 10);
+  for (let i = 0; i < shown; i++) {
+    const s = document.createElement('span');
+    s.className = 'star' + (i === shown - 1 ? ' pop' : '');
+    s.textContent = '⭐';
+    row.appendChild(s);
+  }
+  if (streak > 10) {
+    const s = document.createElement('span');
+    s.style.cssText = 'font-size:12px;font-weight:700;color:var(--gold)';
+    s.textContent = `+${streak - 10}`;
+    row.appendChild(s);
+  }
+}
+
+function checkHighscore() {
+  if (streak > highscore) {
+    highscore = streak;
+    localStorage.setItem('he_hs', highscore);
+    document.getElementById('hsVal').textContent = highscore;
+    showHsBanner();
+    launchConfetti();
+  }
+}
+
+function showBurst(emoji) {
+  const b = document.getElementById('burst');
+  b.textContent = emoji;
+  b.classList.remove('show');
+  void b.offsetWidth;
+  b.classList.add('show');
+}
+
+function showHsBanner() {
+  const b = document.getElementById('hsBanner');
+  b.classList.add('show');
+  setTimeout(() => b.classList.remove('show'), 2400);
+}
+
+function launchConfetti() {
+  const colors = ['#2e7d32','#b42020','#f7c948','#4cc9f0','#ff6b6b','#a1742a'];
+  for (let i = 0; i < 34; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `left:${Math.random()*100}vw;top:-16px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${rnd(7,13)}px;height:${rnd(7,13)}px;
+      border-radius:${Math.random()>.5?'50%':'2px'};
+      animation-duration:${(rnd(11,22)/10)}s;animation-delay:${(Math.random()*.7)}s`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+}
+
+/* ══════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════ */
+document.getElementById('gearBtn').addEventListener('click', () => {
+  document.getElementById('overlay').classList.add('open');
+});
+document.getElementById('closeBtn').addEventListener('click', closeSettings);
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) closeSettings();
+});
+function closeSettings() {
+  document.getElementById('overlay').classList.remove('open');
+  totalQ = 0; streak = 0; answered = false;
+  updateStreak();
+  nextQuestion();
+}
+
+document.querySelectorAll('#zahlenraum .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#zahlenraum .chip').forEach(c => c.classList.remove('on'));
+    chip.classList.add('on');
+    S.zahlenraum = parseInt(chip.dataset.z);
+  });
+});
+document.querySelectorAll('#ops .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const wasOn = chip.classList.contains('on');
+    const onCount = document.querySelectorAll('#ops .chip.on').length;
+    if (wasOn && onCount <= 1) return;
+    chip.classList.toggle('on');
+    S.ops = [...document.querySelectorAll('#ops .chip.on')].map(c => c.dataset.op);
+  });
+});
+document.querySelectorAll('#difficulty .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#difficulty .chip').forEach(c => c.classList.remove('on'));
+    chip.classList.add('on');
+    S.difficulty = chip.dataset.d;
+  });
+});
+
+document.querySelectorAll('.ans-btn').forEach((btn, i) => {
+  btn.addEventListener('click', () => handleAnswer(i));
+});
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+document.getElementById('hsVal').textContent = highscore;
+renderBadges();
+updateStreak();
+nextQuestion();
+</script>
+</body>
+</html>
